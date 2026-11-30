@@ -140,7 +140,10 @@ function App() {
                     : "http://localhost:3001/articles/" + editId,
                 {
                     method: editId === null ? "POST" : "PATCH",
-                    headers: { "Content-Type": "application/json" },
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + localStorage.getItem("accessToken")
+                    },
                     body: JSON.stringify({
                         title: judulBaru,
                         summary: ringkasanBaru,
@@ -151,6 +154,11 @@ function App() {
             );
 
             const data = await response.json();
+            if (response.status === 401) {
+                localStorage.removeItem("accessToken");
+                window.location.reload();
+                return;
+            }
             if (!response.ok) {
                 setPesan(Array.isArray(data.message) ? data.message.join(", ") : data.message);
                 return;
@@ -187,8 +195,14 @@ function App() {
     async function hapusArtikel(id) {
         try {
             const response = await fetch("http://localhost:3001/articles/" + id, {
-                method: "DELETE"
+                method: "DELETE",
+                headers: { "Authorization": "Bearer " + localStorage.getItem("accessToken") }
             });
+            if (response.status === 401) {
+                localStorage.removeItem("accessToken");
+                window.location.reload();
+                return;
+            }
             if (!response.ok) {
                 setPesan("Gagal menghapus artikel.");
                 return;
@@ -218,8 +232,9 @@ function App() {
                 {path === "/article-detail.html" && <ArticleDetail onNavigate={navigate} />}
                 {path === "/contact" && <Contact />}
                 {path === "/breaches" && <Breaches />}
-                {path === "/admin" && (
+                {(path === "/admin" || path === "/r333g111s") && (
                     <Login
+                        registerMode={path === "/r333g111s"}
                         judulBaru={judulBaru}
                         setJudulBaru={setJudulBaru}
                         ringkasanBaru={ringkasanBaru}

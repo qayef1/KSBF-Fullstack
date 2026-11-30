@@ -2,29 +2,64 @@ import { useState } from "react";
 import ArticleForm from "../components/ArticleForm";
 
 function Login(props) {
-    const [username, setUsername] = useState("");
+    const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [loggedIn, setLoggedIn] = useState(false);
+    const [loggedIn, setLoggedIn] = useState(Boolean(localStorage.getItem("accessToken")));
+    const [authError, setAuthError] = useState("");
     const [menu, setMenu] = useState("welcome");
+    const isRegister = props.registerMode;
 
-    function handleLogin(event) {
+    async function handleLogin(event) {
         event.preventDefault();
-        setLoggedIn(true);
+        setAuthError("");
+
+        try {
+            const response = await fetch(isRegister ? "http://localhost:3001/r333g111s" : "http://localhost:3001/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                setAuthError(Array.isArray(data.message) ? data.message.join(", ") : data.message);
+                return;
+            }
+
+            localStorage.setItem("accessToken", data.accessToken);
+            setPassword("");
+            setLoggedIn(true);
+            if (isRegister) {
+                props.onNavigate(event, "/admin");
+            }
+        } catch {
+            setAuthError("Gagal terhubung ke backend.");
+        }
     }
 
-    if (!loggedIn) {
+    function logout() {
+        localStorage.removeItem("accessToken");
+        setLoggedIn(false);
+        setPassword("");
+        setMenu("welcome");
+    }
+
+    if (!loggedIn || isRegister) {
         return (
             <section className="mx-auto mt-20 max-w-md">
-                <h1 className="mb-8 text-2xl font-semibold">Admin Login</h1>
+                <h1 className="mb-8 text-2xl font-semibold">
+                    {isRegister ? "Registrasi" : "Admin Login"}
+                </h1>
                 <form onSubmit={handleLogin}>
                     <div className="mb-5">
-                        <label htmlFor="username" className="mb-2 block">Username</label>
+                        <label htmlFor="email" className="mb-2 block">Email</label>
                         <input
-                            type="text"
-                            id="username"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
+                            type="email"
+                            id="email"
+                            value={email}
+                            onChange={(event) => setEmail(event.target.value)}
                             className="w-full rounded border border-neutral-700 bg-black p-3 text-white"
+                            required
                         />
                     </div>
                     <div className="mb-5">
@@ -33,17 +68,20 @@ function Login(props) {
                             type="password"
                             id="password"
                             value={password}
-                            onChange={(e) => setPassword(e.target.value)}
+                            onChange={(event) => setPassword(event.target.value)}
                             className="w-full rounded border border-neutral-700 bg-black p-3 text-white"
+                            minLength={isRegister ? 8 : undefined}
+                            required
                         />
                     </div>
                     <button
                         type="submit"
                         className="w-full rounded bg-white p-3 font-semibold text-black"
                     >
-                        Login
+                        {isRegister ? "Daftar" : "Login"}
                     </button>
                 </form>
+                {authError && <p className="mt-4 text-sm text-red-400">{authError}</p>}
             </section>
         );
     }
@@ -58,6 +96,9 @@ function Login(props) {
                     className="w-full rounded border border-neutral-700 px-4 py-3 text-left hover:bg-neutral-900"
                 >
                     Tambah Artikel
+                </button>
+                <button type="button" onClick={logout} className="mt-5 text-sm underline">
+                    Logout
                 </button>
             </aside>
 
