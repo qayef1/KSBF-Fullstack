@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Navbar from "./components/Navbar";
 import Works from "./pages/Works";
 import Login from "./pages/Login";
 import ArticleDetail from "./pages/ArticleDetail";
 import Contact from "./pages/Contact";
 import Breaches from "./pages/Breaches";
+import { isValidArticle, toArticleView, removeArticleById } from "./utils/article";
 
 function Home(props) {
     return (
@@ -45,6 +46,10 @@ function Home(props) {
                                     <img
                                         src={article.image}
                                         alt=""
+                                        width="20"
+                                        height="20"
+                                        loading="lazy"
+                                        decoding="async"
                                         className="h-5 w-5 shrink-0"
                                     />
                                 ) : (
@@ -78,11 +83,11 @@ function App() {
     const [gambarBaru, setGambarBaru] = useState("");
     const [pesan, setPesan] = useState("");
 
-    function navigate(event, halaman) {
+    const navigate = useCallback((event, halaman) => {
         event.preventDefault();
         window.history.pushState({}, "", halaman);
         setPath(halaman);
-    }
+    }, []);
 
     useEffect(() => {
         function handleBack() {
@@ -102,10 +107,7 @@ function App() {
                 }
 
                 const data = await response.json();
-                const artikelBackend = data.map((article) => ({
-                    ...article,
-                    link: "/article/" + article.id
-                }));
+                const artikelBackend = data.map(toArticleView);
 
                 setArticles([
                     {
@@ -129,7 +131,7 @@ function App() {
     async function tambahArtikel(event) {
         event.preventDefault();
 
-        if (judulBaru.trim() === "" || isiBaru.trim() === "") {
+        if (!isValidArticle(judulBaru, isiBaru)) {
             return;
         }
 
@@ -164,7 +166,7 @@ function App() {
                 return;
             }
 
-            const artikel = { ...data, link: "/article/" + data.id };
+            const artikel = toArticleView(data);
             if (editId === null) {
                 setArticles([...articles, artikel]);
                 setPesan("Artikel berhasil ditambahkan.");
@@ -208,7 +210,7 @@ function App() {
                 return;
             }
 
-            setArticles(articles.filter((article) => article.id !== id));
+            setArticles(removeArticleById(articles, id));
             setPesan("Artikel berhasil dihapus.");
         } catch {
             setPesan("Gagal terhubung ke backend.");

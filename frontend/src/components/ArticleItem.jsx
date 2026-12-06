@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 function ArticleItem(props) {
     return (
         <li className="py-5">
@@ -10,6 +12,10 @@ function ArticleItem(props) {
                     <img
                         src={props.article.image}
                         alt=""
+                        width="20"
+                        height="20"
+                        loading="lazy"
+                        decoding="async"
                         className="h-5 w-5"
                     />
                 )}
@@ -19,4 +25,4 @@ function ArticleItem(props) {
     );
 }
 
-export default ArticleItem;
+export default memo(ArticleItem);

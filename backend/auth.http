@@ -1,0 +1,63 @@
+### 1. Registrasi (jalankan sekali dengan email baru)
+POST http://localhost:3001/r333g111s
+Content-Type: application/json
+
+{
+    "email": "budi@example.com",
+    "password": "rahasia123"
+}
+
+### 2. Login - harus 200 dengan accessToken
+POST http://localhost:3001/auth/login
+Content-Type: application/json
+
+{
+    "email": "budi@example.com",
+    "password": "rahasia123"
+}
+
+### 3. Endpoint privat tanpa token - harus 401
+POST http://localhost:3001/articles
+Content-Type: application/json
+
+{
+    "title": "Artikel JWT tanpa token",
+    "content": "Pengujian akses endpoint privat tanpa token JWT."
+}
+
+### 4. Endpoint privat dengan token - harus 201
+# Salin accessToken dari respons login ke variabel ini (JANGAN commit token asli ke GitHub)
+@token = TEMPEL_TOKEN_DARI_LOGIN_DI_SINI
+POST http://localhost:3001/articles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "title": "Artikel JWT dengan token",
+    "content": "Artikel ini dibuat setelah login menggunakan JWT valid."
+}
+
+### 5. Token tidak valid - harus 401
+POST http://localhost:3001/articles
+Authorization: Bearer token-palsu
+Content-Type: application/json
+
+{
+    "title": "Artikel JWT token palsu",
+    "content": "Pengujian token palsu pada endpoint privat."
+}
+
+### 6. GET tetap publik, agar halaman Works bisa dibaca semua orang
+GET http://localhost:3001/articles
+
+### 7. Pengujian header keamanan - cek tab Response Headers
+GET http://localhost:3001/articles
+
+### 8. Rate limiting: kirim request login lebih dari 10 kali dalam 60 detik -> 429
+POST http://localhost:3001/auth/login
+Content-Type: application/json
+
+{
+    "email": "budi@example.com",
+    "password": "password-salah"
+}
