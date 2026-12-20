@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { API_URL } from '../config';
 
 function ArticleForm(props) {
     const [brief, setBrief] = useState('');
@@ -17,7 +18,7 @@ function ArticleForm(props) {
 
         setAiLoading(true);
         try {
-            const response = await fetch('http://localhost:3001/ai/draft-article', {
+            const response = await fetch(API_URL + '/ai/draft-article', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

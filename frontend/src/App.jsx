@@ -6,6 +6,7 @@ import ArticleDetail from "./pages/ArticleDetail";
 import Contact from "./pages/Contact";
 import Breaches from "./pages/Breaches";
 import { isValidArticle, toArticleView, removeArticleById } from "./utils/article";
+import { API_URL } from "./config";
 
 function Home(props) {
     return (
@@ -101,7 +102,7 @@ function App() {
     useEffect(() => {
         async function ambilArtikel() {
             try {
-                const response = await fetch("http://localhost:3001/articles");
+                const response = await fetch(API_URL + "/articles");
                 if (!response.ok) {
                     throw new Error("Gagal mengambil artikel.");
                 }
@@ -138,8 +139,8 @@ function App() {
         try {
             const response = await fetch(
                 editId === null
-                    ? "http://localhost:3001/articles"
-                    : "http://localhost:3001/articles/" + editId,
+                    ? API_URL + "/articles"
+                    : API_URL + "/articles/" + editId,
                 {
                     method: editId === null ? "POST" : "PATCH",
                     headers: {
@@ -196,7 +197,7 @@ function App() {
 
     async function hapusArtikel(id) {
         try {
-            const response = await fetch("http://localhost:3001/articles/" + id, {
+            const response = await fetch(API_URL + "/articles/" + id, {
                 method: "DELETE",
                 headers: { "Authorization": "Bearer " + localStorage.getItem("accessToken") }
             });

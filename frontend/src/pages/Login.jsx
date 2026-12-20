@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ArticleForm from "../components/ArticleForm";
+import { API_URL } from "../config";
 
 function Login(props) {
     const [email, setEmail] = useState("");
@@ -14,7 +15,7 @@ function Login(props) {
         setAuthError("");
 
         try {
-            const response = await fetch(isRegister ? "http://localhost:3001/r333g111s" : "http://localhost:3001/auth/login", {
+            const response = await fetch(isRegister ? API_URL + "/r333g111s" : API_URL + "/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email, password })
